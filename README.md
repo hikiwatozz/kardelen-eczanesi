@@ -1,5 +1,7 @@
 # Kardelen Eczanesi
 
+[Canlı demo](https://keremkuvvetli.com/projeler/kardelen-eczanesi/) parola korumalıdır. Giriş bilgileri depoda tutulmaz.
+
 Kardelen Eczanesi, bir mahalle eczanesinin son kullanma tarihlerini parti bazında takip etmesi için geliştirilmiş Türkçe bir okul projesidir. Çalışanlar her hafta bütün rafları tek tek taramak yerine önce süresi geçen ve yakında dolacak partileri belirleyip kontrol listesini rafa götürebilir.
 
 ## Neler yapılabilir?
@@ -48,7 +50,13 @@ PHP 8.4, PDO MySQL, mbstring, Python 3.11 veya uyumlu sürüm, MariaDB, HTML5, C
 3. [Örnek yapılandırmayı](app/config/example.php) aynı dizine `local.php` adıyla kopyalayın. DSN, kullanıcı, parola ve Python yolunu girin. Yalnızca yerel HTTP testi için `secure_cookie` değerini `false` yapın. Özel ayarları Git'e eklemeyin.
 4. Proje kökünde `php -S 127.0.0.1:8080 -t public` çalıştırıp [yerel uygulamayı](http://127.0.0.1:8080/) açın.
 
-Web köküne yalnızca `public/` içeriği konur. Ayrı bir web kökünde PHP ortam değişkeni `KARDELEN_ROOT` özel proje dizininin mutlak yolunu göstermelidir. Sembolik bağlantı gerekmez. Uygulama kendi kullanıcı yönetimini içermez. Sunucu kullanımında HTTPS, güvenli çerez ve cPanel dizin parola koruması öngörülür.
+Web köküne yalnızca `public/` içeriği konur. Kaynak koddan ayrı bir web kökü kullanıyorsanız `KARDELEN_ROOT` ortam değişkenine özel proje dizininin mutlak yolunu verin. Sembolik bağlantı gerekmez. Uygulama kendi kullanıcı yönetimini içermez.
+
+### v1.0.1 ve cPanel
+
+PDO sürücüsü sayısal alanları metin olarak döndürebilir. PHP hem liste hem detay okumasında kimliği, kutu sayısını ve depo durumunu doğrular. Böylece Python'a JSON üzerinden tam sayılar ulaşır. Geçersiz değerler reddedilir. Tarih motorunun kuralları değişmez.
+
+Ayrı dağıtım paketinde LiteSpeed için önce boş bir `index.php` hazırlanır. cPanel Directory Privacy etkinleştirildikten sonra HTTPS üzerinden kimliksiz 401 ve kimlikli 200 yanıtları doğrulanır. Ardından statik dosyalar ve en son uygulama girişi yayımlanır. İlk kurulum için paketin `KURULUM.md` belgesini izleyin. [Sürüm notları](CHANGELOG.md)
 
 ## Kurgusal demo verileri
 

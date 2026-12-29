@@ -20,6 +20,41 @@ if os.name == "nt" and "PHP_BIN" in os.environ:
 
 
 class KopruTesti(unittest.TestCase):
+    def stok_sonuclari(self, listeler):
+        p = subprocess.run([*PHP, "tests/stok.php", PYTHON], cwd=KOK,
+                           input=json.dumps(listeler).encode(), capture_output=True, timeout=20)
+        self.assertEqual(p.returncode, 0, p.stderr.decode(errors="replace"))
+        return json.loads(p.stdout)
+
+    def test_stok_sayi_metin_ve_karisik(self):
+        sayilar = [parti(10, 5, 14), parti(2, 5, 3), parti(1, 1, 2), parti(4, 0, 5, 1)]
+        metin = [dict(s, id=str(s["id"]), kutu_sayisi=str(s["kutu_sayisi"]),
+                      depoda=str(s["depoda"])) for s in sayilar]
+        karisik = [sayilar[0], metin[1], dict(metin[2], depoda=0), dict(sayilar[3], depoda="1")]
+        ilk, ikinci, ucuncu = self.stok_sonuclari([sayilar, metin, karisik])
+        self.assertEqual(ilk, ikinci)
+        self.assertEqual(ilk, ucuncu)
+        self.assertEqual([s["id"] for s in ilk["liste"]], [1, 2, 10])
+        self.assertEqual(ilk["ozet"]["aktif"], {"parti": 3, "kutu": 19})
+        for s in ikinci["liste"]:
+            for alan in ("id", "kutu_sayisi", "depoda"):
+                self.assertIs(type(s[alan]), int)
+
+    def test_stok_ust_sinirlar(self):
+        s = parti(1, 0) | {"id": "4294967295", "kutu_sayisi": "2147483647"}
+        sonuc = self.stok_sonuclari([[s]])[0]["liste"][0]
+        self.assertEqual((sonuc["id"], sonuc["kutu_sayisi"]), (4294967295, 2147483647))
+
+    def test_stok_gecersiz_degerler(self):
+        ortak = [None, False, True, "", " ", " 1", "1\n", "1.0", 1.0, "3x", "1e2", -1, "-1", "9" * 40]
+        hatalar = {"id": [0, "0", 4294967296, "4294967296"],
+                   "kutu_sayisi": [0, "0", 2147483648, "2147483648"], "depoda": [2, "2", "01"]}
+        durumlar = [(alan, v) for alan, ozel in hatalar.items() for v in ortak + ozel]
+        sonuclar = self.stok_sonuclari([[parti(1, 0) | {alan: v}] for alan, v in durumlar])
+        for (alan, deger), sonuc in zip(durumlar, sonuclar, strict=True):
+            with self.subTest(alan=alan, deger=deger):
+                self.assertEqual(sonuc, "Geçersiz stok alanı: " + alan)
+
     def calistir(self, veri, kod=None, sure=5):
         with tempfile.TemporaryDirectory() as dizin:
             betik = KOK / "python/tarih_motoru.py"

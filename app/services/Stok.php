@@ -5,14 +5,37 @@ final class Stok
 {
     public const SAYFA_BOYUTU = 15;
     private const SINIR = 5000;
+    private const ALAN_SINIRLARI = [
+        'id' => [1, 4294967295],
+        'kutu_sayisi' => [1, 2147483647],
+        'depoda' => [0, 1],
+    ];
 
     public function __construct(private PDO $db, private TarihMotoru $motor) {}
+
+    // Bazı PDO sürücüleri tamsayı sütunlarını metin olarak döndürür.
+    private static function stokSatiri(array $satir): array
+    {
+        foreach (self::ALAN_SINIRLARI as $alan => [$alt, $ust]) {
+            $deger = $satir[$alan] ?? null;
+            if (is_string($deger) && preg_match('/\A(?:0|[1-9][0-9]{0,9})\z/', $deger)) {
+                // Tür dönüşümünden önce PHP'nin tamsayı sınırını da denetle.
+                $deger = filter_var($deger, FILTER_VALIDATE_INT);
+            }
+            if (!is_int($deger) || $deger < $alt || $deger > $ust) {
+                throw new UnexpectedValueException("Geçersiz stok alanı: $alan");
+            }
+            $satir[$alan] = $deger;
+        }
+        return $satir;
+    }
 
     public function getir(int $id): array
     {
         $sorgu = $this->db->prepare('SELECT * FROM ilac_partileri WHERE id = ?');
         $sorgu->execute([$id]);
-        return $sorgu->fetch() ?: throw new DomainException('Kayıt bulunamadı.');
+        $satir = $sorgu->fetch() ?: throw new DomainException('Kayıt bulunamadı.');
+        return self::stokSatiri($satir);
     }
 
     public function degistir(array $form): string
@@ -75,6 +98,7 @@ final class Stok
         if (count($satirlar) > self::SINIR) {
             throw new RuntimeException('Toplu kayıt sınırı aşıldı.');
         }
+        $satirlar = array_map(self::stokSatiri(...), $satirlar);
         $dizin = array_column($satirlar, null, 'id');
         foreach ($satirlar as $i => $satir) {
             unset($satirlar[$i]['aciklama'], $satirlar[$i]['raf_kodu'], $satirlar[$i]['depoya_ayrilma_zamani']);
