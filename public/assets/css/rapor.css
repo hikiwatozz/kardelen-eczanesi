@@ -1,0 +1,59 @@
+@page {
+    size: A4 portrait;
+    margin: 12mm 12mm 16mm;
+    @bottom-left { content: "Kardelen Eczanesi   /   Raf kontrol listesi"; font: 8pt Inter, sans-serif; color: #404040; }
+    @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Inter, sans-serif; }
+}
+.paper-tools, .paper-head, .paper-summary, .signatures { display: flex; align-items: center; gap: 4mm; }
+.paper-tools { max-width: 210mm; margin: 20px auto; justify-content: space-between; }
+.paper { max-width: 210mm; padding: 12mm; background: white; color: #101818; font-size: 10pt; }
+.paper-head { gap: 3mm; border-bottom: 2px solid var(--deep); padding-bottom: 4mm; }
+.paper-head strong { color: var(--deep); }
+.paper h1 { font-size: 18pt; }
+.issued { text-align: right; margin-left: auto; font-size: 9pt; }
+.paper-summary { margin: 4mm 0 1.5mm; flex-wrap: wrap; }
+.paper h2 { margin-right: auto; font-size: 12pt; }
+.paper-summary strong + strong { border-left: 1px solid #aaa; padding-left: 4mm; }
+.criteria { font-size: 9pt; color: #333; margin-bottom: 4mm; overflow-wrap: anywhere; }
+.criteria b { margin-right: 1mm; }
+.criteria b + b { margin-left: 4mm; }
+/* PDF'te parti ve tarih metinleri standart rakamlarla kopyalanabilsin. */
+.paper, .paper .batch { font-variant-numeric: normal; font-feature-settings: "tnum" 0, "calt" 0; }
+.paper table { table-layout: fixed; font-size: 9pt; line-height: 1.3; }
+.paper col:nth-child(1) { width: 5%; }
+.paper col:nth-child(2) { width: 22%; }
+.paper col:nth-child(3) { width: 11%; }
+.paper col:nth-child(4) { width: 9%; }
+.paper col:nth-child(5) { width: 7%; }
+.paper col:nth-child(6) { width: 13%; }
+.paper col:nth-child(7) { width: 15%; }
+.paper col:nth-child(8) { width: 18%; }
+.paper :is(th,td) { padding: 1.6mm 1mm; height: 8.4mm; border: 1px solid #aab2b0; min-width: 0; color: #151919; overflow-wrap: anywhere; }
+.paper th { font-size: 8.5pt; background: #ebf1ef; border-bottom: 1.4pt solid #415852; }
+.paper :is(th,td):is(:first-child,:nth-child(5)) { text-align: center; }
+.paper td:nth-child(2) { font-weight: 600; }
+.paper thead { display: table-header-group; }
+.paper tr, .signatures { break-inside: avoid; }
+.paper tbody tr:last-child td { border-bottom: 1px solid #aab2b0; }
+.square { display: block; width: 4mm; height: 4mm; margin: auto; border: 1pt solid #333; }
+.signatures { padding: 10mm 0 2mm; gap: 7mm; font-size: 9pt; font-weight: 580; }
+.signatures span { display: flex; flex: 1; align-items: end; gap: 2mm; }
+.signatures span::after { content: ""; flex: 1; border-bottom: 1px solid #222; }
+@media screen {
+    body.print { padding: 0 12px 28px; }
+    .paper { overflow: auto; box-shadow: 0 3px 14px #18322b10; }
+    .paper table, .signatures { min-width: 176mm; }
+}
+@media screen and (max-width: 740px) {
+    .paper { padding: 16px; }
+    .paper-tools { gap: 6px; flex-wrap: wrap; }
+    .paper-tools .btn { padding-inline: 9px; font-size: 12px; }
+    .paper-head { flex-wrap: wrap; }
+    .issued { margin-left: 0; text-align: left; }
+    .paper-summary h2 { flex-basis: 100%; }
+    .criteria b { display: block; margin: 6px 0 0; }
+}
+@media print {
+    .paper-tools { display: none; }
+    .print main { padding: 0; max-width: none; }
+}
