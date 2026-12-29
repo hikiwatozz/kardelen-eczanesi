@@ -179,6 +179,34 @@ class WebTesti(unittest.TestCase):
     def ekle(self, **params):
         self.post(**(self.form | params))
 
+    def test_pdo_sayisal_turlerinin_http_esdegerligi(self):
+        self.demo()
+        # Geçici uygulama kopyasında hem gerçek PDO tipini hem uçtan uca yanıtı kontrol et.
+        dosya = self.dizin / "app/database/baglanti.php"
+        asil = dosya.read_bytes()
+        gorunumler = []
+        try:
+            for bayrak, tur in [("false", "integer"), ("true", "string")]:
+                kontrol = f"""
+    $db->setAttribute(PDO::ATTR_STRINGIFY_FETCHES, {bayrak});
+    $ham = $db->query('SELECT id,kutu_sayisi,depoda FROM ilac_partileri LIMIT 1')->fetch();
+    foreach ($ham as $sayi) {{
+        if (gettype($sayi) !== '{tur}') throw new RuntimeException('Beklenmeyen PDO türü');
+    }}
+    return $db;"""
+                self.assertIn(b"return $db;", asil)
+                dosya.write_bytes(asil.replace(b"return $db;", kontrol.encode()))
+                gorunumler.append((self.get(), self.get(ekran="detay", id=1), self.get(ekran="depo"),
+                                   self.csv_al(ekran="ilaclar"), self.csv_al(ekran="depo")))
+        finally:
+            dosya.write_bytes(asil)
+        self.assertEqual(gorunumler[0], gorunumler[1])
+        ana, _, _, aktif, depo = gorunumler[0]
+        self.assertIn("Aktif parti<strong>95</strong>", ana)
+        self.assertEqual((len(aktif), len(depo)), (95, 5))
+        gunler = [int(s[5]) for s in aktif]
+        self.assertEqual(gunler, sorted(gunler))
+
     def test_sema(self):
         self.assertEqual(self.sql("SHOW COLUMNS FROM ilac_partileri LIKE 'son_kullanma_tarihi'").split()[1], "date")
         for kutu, depo in [(0, 0), (-2, 0), (1, 1)]:
